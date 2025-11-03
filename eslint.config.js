@@ -6,7 +6,7 @@ import { defineConfig } from 'eslint/config';
 import eslintPluginPrettierRecommended from 'eslint-plugin-prettier/recommended';
 import tseslint from 'typescript-eslint';
 
-// Reactプラグインのインポート（saas-eslint.config.jsでは省略されていましたが、通常は必要です）
+// Reactプラグインのインポート
 import pluginReact from 'eslint-plugin-react';
 import pluginReactHooks from 'eslint-plugin-react-hooks';
 
@@ -34,9 +34,9 @@ export default defineConfig(
   // 2. ESLintの基本的な推奨ルール
   eslint.configs.recommended,
 
-  // 3. TypeScriptの基本的な推奨ルール
-  // (型チェックが不要な 'recommended' の方が、セットアップ初期は高速で簡単です)
-  ...tseslint.configs.recommended,
+  // 3. TypeScriptの「型チェック込み」の推奨ルール
+  // (saas-eslint.config.js と同じ設定)
+  tseslint.configs.recommendedTypeChecked,
 
   // 4. Reactの基本的な推奨ルール
   pluginReact.configs.flat.recommended,
@@ -49,7 +49,42 @@ export default defineConfig(
     rules: pluginReactHooks.configs.recommended.rules,
   },
 
-  // 6. Prettier (必須: 必ず最後に配置する)
+  // 6. 型チェックを有効にするための設定
+  // (saas-eslint.config.js から抜粋)
+  {
+    languageOptions: {
+      parserOptions: {
+        projectService: true, // 👈 これが型チェックを有効にします
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+
+  // 7. 型チェックに依存する「特に重要なルール」
+  // (saas-eslint.config.js や wpic-stack-eslint.js から抜粋)
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      // Promiseの処理忘れをエラーにする（型チェック必須）
+      '@typescript-eslint/no-floating-promises': 'error',
+
+      // onClick={async () => ...} などを正しく扱う（型チェック必須）
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { attributes: false } },
+      ],
+
+      // (オプション) Remixなどで `throw new Response()` を許可する設定
+      // '@typescript-eslint/only-throw-error': [
+      //   'error',
+      //   {
+      //     allow: [{ from: 'lib', name: 'Response' }],
+      //   },
+      // ],
+    },
+  },
+
+  // 8. Prettier (必須: 必ず最後に配置する)
   // これがESLintのスタイルルールを無効化し、フォーマットをPrettierに一任します
   eslintPluginPrettierRecommended,
 );
