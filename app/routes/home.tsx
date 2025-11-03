@@ -1,23 +1,26 @@
-import type {Route} from "./+types/home";
-import {NavLink} from "react-router";
+import { NavLink } from 'react-router';
 
-export function meta({}: Route.MetaArgs) {
+import type { Route } from './+types/home';
+
+export function meta(_args: Route.MetaArgs) {
   return [
-    {title: "New React Router App"},
-    {name: "description", content: "Welcome to React Router!"},
+    { title: 'New React Router App' },
+    { name: 'description', content: 'Welcome to React Router!' },
   ];
 }
 
 export default function Home() {
   return (
     <>
-      <div className="flex-1 flex flex-col items-center gap-16 min-h-0">
-        <NavLink to="add-todo" end>Add Todo</NavLink>
+      <div className="flex min-h-0 flex-1 flex-col items-center gap-16">
+        <NavLink to="add-todo" end>
+          Add Todo
+        </NavLink>
       </div>
 
-      <div className="max-w-[300px] w-full space-y-6 px-4">
-        <nav className="rounded-3xl border border-gray-200 p-6 dark:border-gray-700 space-y-4">
-          <p className="leading-6 text-gray-700 dark:text-gray-200 text-center">
+      <div className="w-full max-w-[300px] space-y-6 px-4">
+        <nav className="space-y-4 rounded-3xl border border-gray-200 p-6 dark:border-gray-700">
+          <p className="text-center leading-6 text-gray-700 dark:text-gray-200">
             What&apos;s next?
           </p>
           <ul>
@@ -37,15 +40,14 @@ export default function Home() {
           </ul>
         </nav>
       </div>
-
     </>
-  )
+  );
 }
 
 const resources = [
   {
-    href: "https://reactrouter.com/docs",
-    text: "React Router Docs",
+    href: 'https://reactrouter.com/docs',
+    text: 'React Router Docs',
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -64,8 +66,8 @@ const resources = [
     ),
   },
   {
-    href: "https://rmx.as/discord",
-    text: "Join Discord",
+    href: 'https://rmx.as/discord',
+    text: 'Join Discord',
     icon: (
       <svg
         xmlns="http://www.w3.org/2000/svg"
