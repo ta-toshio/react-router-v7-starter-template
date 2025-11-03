@@ -9,7 +9,7 @@ export function meta(_args: Route.MetaArgs) {
   ];
 }
 
-export default function Home() {
+export default function Index() {
   return (
     <>
       <div className="flex min-h-0 flex-1 flex-col items-center gap-16">

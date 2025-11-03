@@ -7,7 +7,7 @@ import {
 
 export default [
   layout('routes/layout.tsx', [
-    index('routes/home.tsx'),
+    index('routes/index.tsx'),
     route('add-todo', 'routes/add-todo.tsx'),
     route('edit-todo', 'routes/edit-todo.tsx'),
   ]),
