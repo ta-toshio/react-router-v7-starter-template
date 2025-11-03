@@ -13,6 +13,12 @@ import pluginReactHooks from 'eslint-plugin-react-hooks';
 // Importプラグインのインポート
 import importPlugin from 'eslint-plugin-import';
 
+// Unicornプラグインのインポート
+import eslintPluginUnicorn from 'eslint-plugin-unicorn';
+
+// Check-fileプラグインのインポート
+import checkFile from 'eslint-plugin-check-file';
+
 // --- .gitignore を読み込む設定 ---
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,10 +51,13 @@ export default defineConfig(
   // (saas-eslint.config.js と同じ設定)
   tseslint.configs.recommendedTypeChecked,
 
-  // 4. Reactの基本的な推奨ルール
+  // 4. Unicornの推奨ルール
+  eslintPluginUnicorn.configs['flat/recommended'],
+
+  // 5. Reactの基本的な推奨ルール
   pluginReact.configs.flat.recommended,
 
-  // 5. React Hooksの基本的な推奨ルール
+  // 6. React Hooksの基本的な推奨ルール
   {
     plugins: {
       'react-hooks': pluginReactHooks,
@@ -56,8 +65,7 @@ export default defineConfig(
     rules: pluginReactHooks.configs.recommended.rules,
   },
 
-  // 6. 型チェックを有効にするための設定
-  // (saas-eslint.config.js から抜粋)
+  // 7. 型チェックを有効にするための設定
   {
     languageOptions: {
       parserOptions: {
@@ -72,8 +80,7 @@ export default defineConfig(
     },
   },
 
-  // 7. 型チェックに依存する「特に重要なルール」
-  // (saas-eslint.config.js や wpic-stack-eslint.js から抜粋)
+  // 8. 型チェックに依存する「特に重要なルール」
   {
     files: ['**/*.{ts,tsx}'],
     plugins: {
@@ -167,10 +174,61 @@ export default defineConfig(
           alphabetize: { order: 'asc', caseInsensitive: true }, // アルファベット順
         },
       ],
+
+      // === Unicornルールのカスタマイズ ===
+      'unicorn/better-regex': 'warn',
+      'unicorn/no-process-exit': 'off',
+      'unicorn/no-array-reduce': 'off',
+      'unicorn/no-array-callback-reference': 'off',
+      'unicorn/prevent-abbreviations': [
+        'error',
+        {
+          replacements: {
+            args: false,
+            params: false,
+            props: false,
+            utils: false,
+          },
+        },
+      ],
+      'unicorn/filename-case': 'off', // ファイル名のケース強制を無効化
     },
   },
 
-  // 8. Prettier (必須: 必ず最後に配置する)
+  // 9. Check-file: ファイル名とフォルダ名の命名規則
+  {
+    files: ['**/*.{ts,tsx}'],
+    plugins: {
+      'check-file': checkFile,
+    },
+    rules: {
+      'check-file/filename-naming-convention': [
+        'error',
+        {
+          '**/*.{ts,tsx}': 'KEBAB_CASE',
+        },
+        {
+          ignoreMiddleExtensions: true,
+        },
+      ],
+    },
+  },
+  {
+    plugins: {
+      'check-file': checkFile,
+    },
+    files: ['app/**/!(__tests__)/*'],
+    rules: {
+      'check-file/folder-naming-convention': [
+        'error',
+        {
+          '**/*': 'KEBAB_CASE',
+        },
+      ],
+    },
+  },
+
+  // 10. Prettier (必須: 必ず最後に配置する)
   // これがESLintのスタイルルールを無効化し、フォーマットをPrettierに一任します
   eslintPluginPrettierRecommended,
 );
