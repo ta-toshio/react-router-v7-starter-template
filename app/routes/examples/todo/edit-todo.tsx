@@ -15,7 +15,7 @@ import { Input } from '~/components/ui/input';
 import { Label } from '~/components/ui/label';
 import { getTodo, updateTodo, TodoSchema } from '~/lib/todo';
 
-export async function loader({ params }: LoaderFunctionArgs) {
+export function loader({ params }: LoaderFunctionArgs) {
   const todo = getTodo(params.id as string);
   if (!todo) {
     throw new Response('Not Found', { status: 404 });

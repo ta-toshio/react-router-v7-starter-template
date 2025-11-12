@@ -36,7 +36,7 @@ export function addTodo(todo: Omit<Todo, 'id' | 'completed'>) {
 export function updateTodo(id: string, updates: Partial<Omit<Todo, 'id'>>) {
   const todo = getTodo(id);
   if (!todo) {
-    return null;
+    return;
   }
   if (updates.title !== undefined) {
     todo.title = updates.title;

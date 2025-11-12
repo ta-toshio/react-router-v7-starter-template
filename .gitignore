@@ -2,6 +2,7 @@
 .env
 /node_modules/
 .idea
+.serena
 
 # React Router
 /.react-router/

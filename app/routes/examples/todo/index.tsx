@@ -1,4 +1,5 @@
 import { PlusCircle, Trash2, Pencil } from 'lucide-react';
+import { useRef } from 'react';
 import { useFetcher, useLoaderData, NavLink } from 'react-router';
 import type { ActionFunctionArgs } from 'react-router';
 
@@ -6,9 +7,9 @@ import { Button } from '~/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '~/components/ui/card';
 import { Checkbox } from '~/components/ui/checkbox';
 import { Label } from '~/components/ui/label';
-import { getTodos, deleteTodo, updateTodo } from '~/lib/todo';
+import { getTodos, deleteTodo, updateTodo, type Todo } from '~/lib/todo';
 
-export async function loader() {
+export function loader() {
   return getTodos();
 }
 
@@ -31,6 +32,63 @@ export async function action({ request }: ActionFunctionArgs) {
   return { ok: false };
 }
 
+function TodoItem({
+  todo,
+  fetcher,
+}: {
+  todo: Todo;
+  fetcher: ReturnType<typeof useFetcher>;
+}) {
+  const formReference = useRef<HTMLFormElement>(null);
+
+  return (
+    <li className="flex items-center justify-between rounded-md border p-4">
+      <div className="flex items-center space-x-4">
+        <fetcher.Form method="post" ref={formReference}>
+          <input type="hidden" name="intent" value="toggle" />
+          <input type="hidden" name="id" value={todo.id} />
+          <input
+            type="hidden"
+            name="completed"
+            value={String(todo.completed)}
+          />
+          <Checkbox
+            id={`todo-${todo.id}`}
+            checked={todo.completed}
+            onCheckedChange={() => {
+              if (formReference.current) {
+                void fetcher.submit(formReference.current);
+              }
+            }}
+          />
+        </fetcher.Form>
+        <Label
+          htmlFor={`todo-${todo.id}`}
+          className={`${
+            todo.completed ? 'text-muted-foreground line-through' : ''
+          }`}
+        >
+          {todo.title}
+        </Label>
+      </div>
+      <div className="flex items-center space-x-2">
+        <Button variant="ghost" size="icon" asChild>
+          <NavLink to={`/examples/todos/edit-todo/${todo.id}`}>
+            <Pencil className="h-4 w-4" />
+          </NavLink>
+        </Button>
+        <fetcher.Form method="post">
+          <input type="hidden" name="intent" value="delete" />
+          <input type="hidden" name="id" value={todo.id} />
+          <Button variant="ghost" size="icon" type="submit">
+            <Trash2 className="text-destructive h-4 w-4" />
+          </Button>
+        </fetcher.Form>
+      </div>
+    </li>
+  );
+}
+
 export default function Index() {
   const todos = useLoaderData<typeof loader>();
   const fetcher = useFetcher();
@@ -51,53 +109,7 @@ export default function Index() {
         <CardContent>
           <ul className="space-y-4">
             {todos.map(todo => (
-              <li
-                key={todo.id}
-                className="flex items-center justify-between rounded-md border p-4"
-              >
-                <div className="flex items-center space-x-4">
-                  <fetcher.Form method="post">
-                    <input type="hidden" name="intent" value="toggle" />
-                    <input type="hidden" name="id" value={todo.id} />
-                    <input
-                      type="hidden"
-                      name="completed"
-                      value={String(todo.completed)}
-                    />
-                    <Checkbox
-                      id={`todo-${todo.id}`}
-                      checked={todo.completed}
-                      onCheckedChange={e => {
-                        if (e.target && e.target.form) {
-                          fetcher.submit(e.target.form);
-                        }
-                      }}
-                    />
-                  </fetcher.Form>
-                  <Label
-                    htmlFor={`todo-${todo.id}`}
-                    className={`${
-                      todo.completed ? 'text-muted-foreground line-through' : ''
-                    }`}
-                  >
-                    {todo.title}
-                  </Label>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Button variant="ghost" size="icon" asChild>
-                    <NavLink to={`/examples/todos/edit-todo/${todo.id}`}>
-                      <Pencil className="h-4 w-4" />
-                    </NavLink>
-                  </Button>
-                  <fetcher.Form method="post">
-                    <input type="hidden" name="intent" value="delete" />
-                    <input type="hidden" name="id" value={todo.id} />
-                    <Button variant="ghost" size="icon" type="submit">
-                      <Trash2 className="text-destructive h-4 w-4" />
-                    </Button>
-                  </fetcher.Form>
-                </div>
-              </li>
+              <TodoItem key={todo.id} todo={todo} fetcher={fetcher} />
             ))}
           </ul>
         </CardContent>
