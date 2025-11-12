@@ -33,10 +33,7 @@ export function addTodo(todo: Omit<Todo, 'id' | 'completed'>) {
   return newTodo;
 }
 
-export function updateTodo(
-  id: string,
-  updates: Partial<Omit<Todo, 'id'>>,
-) {
+export function updateTodo(id: string, updates: Partial<Omit<Todo, 'id'>>) {
   const todo = getTodo(id);
   if (!todo) {
     return null;
